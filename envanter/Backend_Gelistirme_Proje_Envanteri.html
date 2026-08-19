@@ -1,0 +1,431 @@
+<meta charset="utf-8">
+<title>Backend Geliştirme Proje Envanteri — TASKFLOW</title>
+<style>
+  :root{
+    --bg:#f5f7fc;
+    --ink:#16223c;          /* koyu lacivert başlık */
+    --body:#54617c;         /* gövde metni */
+    --muted:#8a95ab;
+    --indigo:#3d5afe;       /* ana vurgu */
+    --indigo-d:#2f45c9;
+    --violet:#7c4dff;       /* ikincil vurgu */
+    --card:#ffffff;
+    --line:#e4e8f3;
+    --line2:#eef1f8;
+    --code-bg:#0f1830;      /* koyu kod kartı */
+    --sans:'Calibri','Segoe UI',system-ui,-apple-system,sans-serif;
+    --serif:Georgia,'Cambria','Times New Roman',serif;
+    --mono:'Consolas','Courier New',monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:#dfe4f0;font-family:var(--sans);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  @page{size:1280px 720px;margin:0}
+
+  .slide{
+    position:relative;width:1280px;height:720px;overflow:hidden;
+    background:var(--bg);color:var(--ink);
+    padding:60px 74px;page-break-after:always;
+  }
+  .slide:last-child{page-break-after:auto}
+
+  /* arka plan dekoru: köşe bandı + yumuşak lekeler */
+  .band{position:absolute;top:0;left:0;right:0;height:4px;
+    background:var(--indigo)}
+  .blob{position:absolute;border-radius:50%;filter:blur(2px);opacity:.3}
+  .blob.a{width:360px;height:360px;right:-90px;top:-110px;
+    background:radial-gradient(circle at 40% 40%, rgba(61,90,254,.16), rgba(61,90,254,0) 70%)}
+  .blob.b{width:300px;height:300px;left:-100px;bottom:-120px;
+    background:radial-gradient(circle at 50% 50%, rgba(124,77,255,.14), rgba(124,77,255,0) 70%)}
+  .dots{position:absolute;width:180px;height:110px;opacity:.5;
+    background-image:radial-gradient(var(--line) 1.6px, transparent 1.6px);background-size:16px 16px}
+
+  .eyebrow{color:var(--indigo);font-weight:700;font-size:14px;letter-spacing:4px;text-transform:uppercase;margin-bottom:16px}
+  .eyebrow.v{color:var(--violet)}
+  h1{font-family:var(--serif);font-size:42px;font-weight:700;line-height:1.15;color:var(--ink);margin-bottom:16px}
+  h2{font-family:var(--serif);font-size:19px;font-weight:700;margin-bottom:12px;color:var(--ink)}
+  .lead{color:var(--body);font-size:17px;line-height:1.65;max-width:760px}
+  .foot{position:absolute;left:74px;right:74px;bottom:30px;display:flex;justify-content:space-between;
+    color:var(--muted);font-size:12.5px;letter-spacing:1px;border-top:1px solid var(--line);padding-top:14px}
+  .foot .brand{color:var(--indigo);letter-spacing:2px;font-weight:600}
+
+  .pill{display:inline-block;padding:9px 18px;border:1.5px solid var(--line);border-radius:30px;
+    color:var(--indigo);font-weight:600;font-size:14px;margin:6px 8px 0 0;background:#fff}
+  .pill.v{color:var(--violet)}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 26px;
+    box-shadow:0 10px 30px rgba(22,34,60,.06)}
+  .card h3{font-size:16px;font-weight:700;margin-bottom:12px;color:var(--ink)}
+
+  ul.clean{list-style:none}
+  ul.clean li{color:var(--body);font-size:15.5px;line-height:1.95;padding-left:26px;position:relative}
+  ul.clean li:before{content:"→";position:absolute;left:0;color:var(--indigo);font-weight:700}
+  ul.clean li b{color:var(--ink);font-weight:700}
+  ul.check li:before{content:"✓";color:#fff;background:var(--indigo);width:18px;height:18px;border-radius:50%;
+    font-size:11px;display:flex;align-items:center;justify-content:center;top:6px}
+
+  table{width:100%;border-collapse:collapse;font-size:14.5px;background:#fff;border-radius:12px;overflow:hidden;
+    box-shadow:0 10px 30px rgba(22,34,60,.06)}
+  th{background:#eef1ff;color:var(--indigo-d);text-align:left;font-weight:700;
+    padding:12px 16px;letter-spacing:.5px;font-size:12px;text-transform:uppercase}
+  td{padding:11px 16px;border-top:1px solid var(--line2);color:var(--body)}
+  td .m{font-family:var(--mono);color:var(--ink)}
+  td .verb{font-family:var(--mono);font-weight:700;color:var(--indigo)}
+
+  pre{background:var(--code-bg);border:1px solid #1e2a4a;border-radius:14px;padding:22px 24px;
+    font-family:var(--mono);font-size:13.5px;line-height:1.7;color:#d7e0f5;overflow:hidden}
+  .cm{color:#6b7ba6}      /* yorum */
+  .kw{color:#c792ea}      /* anahtar kelime (violet) */
+  .st{color:#7ee6c8}      /* string (teal) */
+  .fn{color:#82aaff}      /* fonksiyon (mavi) */
+
+  .kicker{display:inline-block;padding:7px 16px;border:1.5px solid var(--indigo);border-radius:30px;
+    color:var(--indigo);font-size:12.5px;font-weight:700;letter-spacing:2px;background:#fff}
+  .kicker.v{border-color:var(--violet);color:var(--violet)}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:26px}
+
+  .logo{width:60px;height:60px;border-radius:16px;color:#fff;font-family:var(--mono);font-size:24px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--indigo),var(--violet));
+    box-shadow:0 12px 30px rgba(61,90,254,.35)}
+
+  .stat{font-size:38px;font-weight:800;color:var(--indigo)}
+  .stat-l{color:var(--body);font-size:14px;margin-top:4px}
+
+  .endpoint{font-family:var(--mono);font-size:14px;color:var(--ink)}
+  .mut{color:var(--muted)}
+</style>
+
+<!-- ================= 1 · KAPAK ================= -->
+<section class="slide" style="background:linear-gradient(160deg,#ffffff 0%,#eef1fb 60%,#e7ebfa 100%)">
+  <div class="blob a" style="opacity:.9"></div>
+  <div class="dots" style="right:80px;bottom:150px"></div>
+  <div class="logo" style="margin-bottom:110px">{ }</div>
+  <div class="eyebrow">Backend Geliştirme · Proje Envanteri</div>
+  <h1 style="font-size:74px;color:var(--indigo);letter-spacing:1px">TASKFLOW</h1>
+  <div style="font-size:29px;font-weight:700;margin:14px 0 10px;color:var(--ink)">Görev ve Proje Yönetim Sistemi REST API</div>
+  <div class="lead" style="font-size:18px">Node.js ile Backend Programlama — Proje Envanteri</div>
+  <div style="margin-top:32px">
+    <span class="pill">Node.js</span>
+    <span class="pill">Express.js</span>
+    <span class="pill">REST API</span>
+    <span class="pill">Middleware</span>
+    <span class="pill">CRUD</span>
+  </div>
+  <div class="foot" style="border-color:var(--line)"><span>Hazırlayan: Anıl Uyar</span><span class="brand">TASKFLOW · 2026</span></div>
+</section>
+
+<!-- ================= 2 · AMAÇ + KAZANIMLAR ================= -->
+<section class="slide">
+  <div class="band"></div><div class="blob a"></div>
+  <div class="top">
+    <div><div class="eyebrow">Proje Tanıtımı</div><h1>Projenin Amacı</h1></div>
+    <div class="kicker">ZORUNLU KAPSAM</div>
+  </div>
+  <div class="grid2">
+    <div>
+      <p class="lead" style="font-size:16px">
+        TASKFLOW, bir yazılım ekibinin görevlerini tek merkezden yönetmek için
+        geliştirilmiş bir <b style="color:var(--ink)">REST API</b>'dir. Sistem;
+        görevlerin oluşturulmasını, çalışanlara atanmasını, durumlarının takip
+        edilmesini, önceliklendirilmesini, filtrelenmesini ve temel raporlama
+        süreçlerini destekler.
+      </p>
+      <div class="card" style="margin-top:24px;border-left:4px solid var(--indigo)">
+        <p style="color:var(--indigo-d);font-style:italic;font-size:16px;font-weight:600">
+          Sistem tamamen REST API mantığında geliştirilmiştir.
+        </p>
+      </div>
+    </div>
+    <div>
+      <h2 style="color:var(--indigo);letter-spacing:2px;text-transform:uppercase;font-size:14px">Kazanılan Yetkinlikler</h2>
+      <ul class="clean">
+        <li><b>Node.js</b> temelleri ve çalışma ortamı</li>
+        <li><b>Express.js</b> ile sunucu geliştirme</li>
+        <li><b>REST API</b> tasarımı ve geliştirme</li>
+        <li><b>Middleware</b> kullanımı (logger + validation)</li>
+        <li><b>Routing</b> yapıları ve CRUD operasyonları</li>
+        <li><b>Veri yönetimi</b> ve JSON işlemleri</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Proje Tanıtımı</span><span class="brand">TASKFLOW</span></div>
+</section>
+
+<!-- ================= 3 · SENARYO ================= -->
+<section class="slide">
+  <div class="band"></div><div class="blob b"></div>
+  <div class="eyebrow">Proje Senaryosu</div>
+  <h1>Bir Ekip, Bir Sistem, Tek Panel</h1>
+  <div class="grid2" style="margin-top:24px">
+    <div class="card">
+      <h3 style="color:var(--indigo)">Senaryo</h3>
+      <p class="lead" style="font-size:15.5px">
+        Bir yazılım şirketi, ekip içindeki görevleri, projeleri ve çalışanların
+        sorumluluklarını takip etmek istemektedir. Geliştirilen sistem; görevlerin
+        oluşturulmasını, çalışanlara atanmasını, durumlarının takip edilmesini,
+        önceliklendirilmesini ve temel raporlama süreçlerini yönetir.
+      </p>
+    </div>
+    <div>
+      <h2 style="color:var(--indigo);letter-spacing:2px;text-transform:uppercase;font-size:14px">Sistem Ne Yapıyor?</h2>
+      <ul class="clean">
+        <li>Görev oluşturulmasını sağlar</li>
+        <li>Görevlerin çalışanlara atanmasını destekler</li>
+        <li>Görev durumlarının takibine izin verir</li>
+        <li>Öncelik yönetimi sunar</li>
+        <li><b>Filtreleme ve arama</b> imkânı verir</li>
+        <li><b>Temel raporlama</b> süreçlerini yürütür</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Proje Senaryosu</span><span class="brand">TASKFLOW</span></div>
+</section>
+
+<!-- ================= 4 · MİMARİ / KLASÖR ================= -->
+<section class="slide">
+  <div class="band"></div><div class="blob a"></div>
+  <div class="eyebrow">Sistem Mimarisi</div>
+  <h1>Katmanlı Proje Yapısı</h1>
+  <div class="grid2" style="margin-top:24px;grid-template-columns:1.05fr .95fr">
+    <div>
+      <p class="lead" style="font-size:15.5px;margin-bottom:18px">
+        Proje, sorumlulukların ayrılması ilkesine göre katmanlara bölünmüştür.
+        Böylece kod okunabilir, bakımı kolay ve geliştirilebilir bir yapıya sahiptir.
+      </p>
+      <ul class="clean">
+        <li><b>routes</b> — isteği doğru adrese yönlendirir</li>
+        <li><b>controllers</b> — asıl iş mantığını içerir</li>
+        <li><b>middleware</b> — loglama ve doğrulama katmanı</li>
+        <li><b>data</b> — JSON okuma/yazma işlemleri</li>
+      </ul>
+    </div>
+    <pre>
+taskflow/
+├── <span class="fn">server.js</span>            <span class="cm"># giriş noktası</span>
+├── package.json
+├── routes/
+│   ├── tasks.js         <span class="cm"># /tasks adresleri</span>
+│   └── reports.js       <span class="cm"># /reports adresleri</span>
+├── controllers/
+│   ├── taskController.js
+│   └── reportController.js
+├── middleware/
+│   ├── logger.js        <span class="cm"># istek kaydı</span>
+│   └── validateTask.js  <span class="cm"># veri doğrulama</span>
+└── data/
+    ├── store.js         <span class="cm"># JSON yardımcısı</span>
+    └── tasks.json       <span class="cm"># veri dosyası</span></pre>
+  </div>
+  <div class="foot"><span>Sistem Mimarisi</span><span class="brand">TASKFLOW</span></div>
+</section>
+
+<!-- ================= 5 · VERİ MODELİ + ENDPOINTLER ================= -->
+<section class="slide">
+  <div class="band"></div>
+  <div class="eyebrow">API Tasarımı</div>
+  <h1>Veri Modeli ve Endpoint Listesi</h1>
+  <div class="grid2" style="margin-top:22px;grid-template-columns:.85fr 1.15fr">
+    <div>
+      <h2 style="color:var(--indigo);text-transform:uppercase;letter-spacing:2px;font-size:13px">Görev (Task) Modeli</h2>
+      <pre style="font-size:13px">{
+  <span class="st">"id"</span>: 1,
+  <span class="st">"title"</span>: <span class="st">"Login sayfası"</span>,
+  <span class="st">"description"</span>: <span class="st">"..."</span>,
+  <span class="st">"status"</span>: <span class="st">"pending"</span>,
+  <span class="st">"priority"</span>: <span class="st">"high"</span>,
+  <span class="st">"assignee"</span>: <span class="st">"musa"</span>,
+  <span class="st">"createdAt"</span>: <span class="st">"..."</span>
+}</pre>
+      <p class="mut" style="font-size:12.5px;margin-top:12px;line-height:1.7">
+        <b style="color:var(--ink)">status:</b> pending · in-progress · completed<br>
+        <b style="color:var(--ink)">priority:</b> low · medium · high
+      </p>
+    </div>
+    <table>
+      <tr><th>Metod</th><th>Adres</th><th>Açıklama</th></tr>
+      <tr><td><span class="verb">POST</span></td><td><span class="m">/tasks</span></td><td>Yeni görev ekler</td></tr>
+      <tr><td><span class="verb">GET</span></td><td><span class="m">/tasks</span></td><td>Görevleri listeler</td></tr>
+      <tr><td><span class="verb">GET</span></td><td><span class="m">/tasks/:id</span></td><td>Görev detayı</td></tr>
+      <tr><td><span class="verb">PUT</span></td><td><span class="m">/tasks/:id</span></td><td>Görevi günceller</td></tr>
+      <tr><td><span class="verb">DELETE</span></td><td><span class="m">/tasks/:id</span></td><td>Görevi siler</td></tr>
+      <tr><td><span class="verb">GET</span></td><td><span class="m">/reports/summary</span></td><td>Genel özet</td></tr>
+    </table>
+  </div>
+  <div class="foot"><span>API Tasarımı</span><span class="brand">TASKFLOW</span></div>
+</section>
+
+<!-- ================= 6 · CRUD KOD ================= -->
+<section class="slide">
+  <div class="band"></div>
+  <div class="eyebrow">Uygulama</div>
+  <h1>CRUD Operasyonları</h1>
+  <p class="lead" style="font-size:15px;margin:10px 0 14px">
+    Görev ekleme işlemi. Gelen verinin doğruluğu validation middleware'inde
+    kontrol edildiği için controller yalnızca iş mantığına odaklanır.
+  </p>
+  <pre style="font-size:12px;line-height:1.5;padding:18px 24px">
+<span class="cm">// POST /tasks — Yeni bir görev oluşturur</span>
+<span class="kw">function</span> <span class="fn">gorevEkle</span>(req, res) {
+  <span class="kw">const</span> gorevler = <span class="fn">gorevleriOku</span>();
+  <span class="kw">const</span> { title, description, priority, assignee, status } = req.body;
+  <span class="kw">const</span> yeniGorev = {
+    id: <span class="fn">siradakiId</span>(gorevler),
+    title, description,
+    status: status || <span class="st">"pending"</span>,      <span class="cm">// varsayılan değerler</span>
+    priority: priority || <span class="st">"medium"</span>,
+    assignee,
+    createdAt: <span class="kw">new</span> <span class="fn">Date</span>().<span class="fn">toISOString</span>()
+  };
+  gorevler.<span class="fn">push</span>(yeniGorev);
+  <span class="fn">gorevleriYaz</span>(gorevler);
+  res.<span class="fn">status</span>(<span class="kw">201</span>).<span class="fn">json</span>({ basarili: <span class="kw">true</span>, veri: yeniGorev });
+}</pre>
+  <div class="foot"><span>Uygulama · CRUD</span><span class="brand">TASKFLOW</span></div>
+</section>
+
+<!-- ================= 7 · MIDDLEWARE KOD ================= -->
+<section class="slide">
+  <div class="band"></div>
+  <div class="eyebrow">Uygulama</div>
+  <h1>Middleware Katmanı</h1>
+  <div class="grid2" style="margin-top:20px">
+    <div>
+      <h3 style="color:var(--indigo);margin-bottom:12px">Logger — İstek Kaydı</h3>
+      <pre style="font-size:12.5px">
+<span class="cm">// Her isteğin metod, adres ve</span>
+<span class="cm">// zamanını kaydeder</span>
+<span class="kw">function</span> <span class="fn">logger</span>(req, res, next) {
+  <span class="kw">const</span> zaman = <span class="kw">new</span> <span class="fn">Date</span>().<span class="fn">toISOString</span>();
+  <span class="kw">const</span> satir =
+    <span class="st">`[${zaman}] ${req.method} ${req.originalUrl}`</span>;
+  console.<span class="fn">log</span>(satir);
+  fs.<span class="fn">appendFile</span>(logDosyasi, satir+<span class="st">"\n"</span>, ()=>{});
+  <span class="fn">next</span>();
+}</pre>
+    </div>
+    <div>
+      <h3 style="color:var(--violet);margin-bottom:12px">Validation — Veri Doğrulama</h3>
+      <pre style="font-size:12.5px">
+<span class="cm">// Eksik/hatalı veride 400 döner</span>
+<span class="kw">function</span> <span class="fn">validateTask</span>(req, res, next) {
+  <span class="kw">const</span> hatalar = [];
+  <span class="kw">if</span> (!title) hatalar.<span class="fn">push</span>(<span class="st">"title zorunlu"</span>);
+  <span class="kw">if</span> (!assignee) hatalar.<span class="fn">push</span>(<span class="st">"assignee zorunlu"</span>);
+
+  <span class="kw">if</span> (hatalar.length > <span class="kw">0</span>)
+    <span class="kw">return</span> res.<span class="fn">status</span>(<span class="kw">400</span>).<span class="fn">json</span>({
+      basarili: <span class="kw">false</span>, hatalar
+    });
+  <span class="fn">next</span>();
+}</pre>
+    </div>
+  </div>
+  <div class="foot"><span>Uygulama · Middleware</span><span class="brand">TASKFLOW</span></div>
+</section>
+
+<!-- ================= 8 · GELİŞMİŞ ÖZELLİKLER ================= -->
+<section class="slide">
+  <div class="band" style="background:linear-gradient(90deg,var(--violet),var(--indigo))"></div>
+  <div class="blob b"></div>
+  <div class="top">
+    <div><div class="eyebrow v">İleri Seviye</div><h1>Gelişmiş API Özellikleri</h1></div>
+    <div class="kicker v">EK ÇALIŞMA</div>
+  </div>
+  <div class="grid3" style="margin-top:18px">
+    <div class="card"><h3>Filtreleme</h3><div class="endpoint"><span class="mut">GET</span> /tasks?status=<br>completed</div></div>
+    <div class="card"><h3>Öncelik Filtresi</h3><div class="endpoint"><span class="mut">GET</span> /tasks?priority=<br>high</div></div>
+    <div class="card"><h3>Arama</h3><div class="endpoint"><span class="mut">GET</span> /tasks/search?<br>keyword=login</div></div>
+    <div class="card"><h3>Kişiye Göre</h3><div class="endpoint"><span class="mut">GET</span> /tasks/<br>assignee/musa</div></div>
+    <div class="card"><h3>Sayfalama</h3><div class="endpoint"><span class="mut">GET</span> /tasks?page=1<br>&limit=10</div></div>
+    <div class="card"><h3>Raporlama</h3><div class="endpoint"><span class="mut">GET</span> /reports/<br>summary</div></div>
+  </div>
+  <p class="mut" style="margin-top:22px;font-style:italic;font-size:14px">
+    Kazandırdığı beceriler: Filtreleme mekanizmaları · Arama fonksiyonları · Sayfalama · İstatistiksel veri işleme
+  </p>
+  <div class="foot"><span>İleri Seviye Özellikler</span><span class="brand">TASKFLOW</span></div>
+</section>
+
+<!-- ================= 9 · TEST KANITI ================= -->
+<section class="slide">
+  <div class="band"></div>
+  <div class="eyebrow">Test Süreçleri</div>
+  <h1>API Test Kanıtları</h1>
+  <p class="lead" style="font-size:15.5px;margin:10px 0 16px">
+    Tüm uçlar test edilerek doğru çalıştığı doğrulanmıştır. Örnek istek ve yanıtlar:
+  </p>
+  <div class="grid2">
+    <div>
+      <div class="card" style="padding:16px 20px">
+        <div style="font-family:var(--mono);font-size:12.5px;color:var(--indigo);margin-bottom:8px;font-weight:700">POST /tasks · 201 Created</div>
+        <pre style="border:none;padding:16px 18px;font-size:12px">{
+  <span class="st">"basarili"</span>: <span class="kw">true</span>,
+  <span class="st">"mesaj"</span>: <span class="st">"Görev başarıyla oluşturuldu"</span>,
+  <span class="st">"veri"</span>: { <span class="st">"id"</span>: 4, <span class="st">"title"</span>: <span class="st">"..."</span> }
+}</pre>
+      </div>
+      <div class="card" style="padding:16px 20px;margin-top:14px">
+        <div style="font-family:var(--mono);font-size:12.5px;color:var(--violet);margin-bottom:8px;font-weight:700">POST /tasks · 400 Bad Request</div>
+        <pre style="border:none;padding:16px 18px;font-size:12px">{
+  <span class="st">"basarili"</span>: <span class="kw">false</span>,
+  <span class="st">"hatalar"</span>: [<span class="st">"title alanı zorunludur"</span>]
+}</pre>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="padding:16px 20px">
+        <div style="font-family:var(--mono);font-size:12.5px;color:var(--indigo);margin-bottom:8px;font-weight:700">GET /reports/summary · 200 OK</div>
+        <pre style="border:none;padding:16px 18px;font-size:12px">{
+  <span class="st">"ozet"</span>: {
+    <span class="st">"toplamGorev"</span>: 3,
+    <span class="st">"tamamlanan"</span>: 2,
+    <span class="st">"devamEden"</span>: 0,
+    <span class="st">"bekleyen"</span>: 1
+  }
+}</pre>
+      </div>
+      <div style="display:flex;gap:16px;margin-top:14px">
+        <div class="card" style="flex:1;text-align:center;padding:16px"><div class="stat">17</div><div class="stat-l">test senaryosu</div></div>
+        <div class="card" style="flex:1;text-align:center;padding:16px"><div class="stat">9</div><div class="stat-l">endpoint</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Test Süreçleri</span><span class="brand">TASKFLOW</span></div>
+</section>
+
+<!-- ================= 10 · KURULUM + SONUÇ ================= -->
+<section class="slide" style="background:linear-gradient(160deg,#ffffff 0%,#eef1fb 100%)">
+  <div class="band"></div><div class="blob b" style="opacity:.8"></div>
+  <div class="eyebrow">Kurulum & Sonuç</div>
+  <h1>Çalıştırma ve Kazanımlar</h1>
+  <div class="grid2" style="margin-top:22px">
+    <div>
+      <h2 style="color:var(--indigo);text-transform:uppercase;letter-spacing:2px;font-size:13px">Nasıl Çalıştırılır?</h2>
+      <pre style="font-size:14px">
+<span class="cm"># 1. Bağımlılıkları kur</span>
+npm install
+
+<span class="cm"># 2. Sunucuyu başlat</span>
+npm start
+
+<span class="cm"># API şu adreste yayında:</span>
+http://localhost:4000</pre>
+      <p class="mut" style="font-size:13.5px;margin-top:16px">
+        Kaynak kod: <span style="color:var(--indigo);font-family:var(--mono);font-weight:600">github.com/aniluyarr/taskflow</span>
+      </p>
+    </div>
+    <div>
+      <h2 style="color:var(--indigo);text-transform:uppercase;letter-spacing:2px;font-size:13px">Beklenen Çıktılar</h2>
+      <ul class="clean check">
+        <li>Çalışan bir REST API</li>
+        <li>Eksiksiz CRUD operasyonları</li>
+        <li>Temel middleware (logger) kullanımı</li>
+        <li>Validation ve gelişmiş filtreleme</li>
+        <li>Raporlama servisleri</li>
+        <li>Postman ile test edilmiş uçlar</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Kurulum & Sonuç</span><span class="brand">TASKFLOW · Node.js Backend Bitirme Projesi</span></div>
+</section>
